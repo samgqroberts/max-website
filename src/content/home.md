@@ -2,7 +2,7 @@
 name: Max Roberts
 credentials: LICSW
 practiceName: Max Roberts Counseling
-tagline: Therapist in Norwell, Massachusetts. Available in person and online,
+tagline: Therapist in Norwell, Massachusetts. Available in person and online.
 photo: ../assets/images/max-roberts-headshot.jpeg
 intro: >-
   Hi, I'm Max. I'm a licensed clinical social worker with a private practice on
