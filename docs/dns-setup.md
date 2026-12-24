@@ -44,7 +44,7 @@ Under **Custom records**, add each of these:
 | @ | AAAA | 2606:50c0:8002::153 |
 | @ | AAAA | 2606:50c0:8003::153 |
 | www | CNAME | samgqroberts.github.io |
-| `_github-pages-challenge-samgqroberts` | TXT | `SAM_FILLS_THIS_IN` |
+| `_github-pages-challenge-samgqroberts` | TXT | `130ab31e731d4e6b77511f9aebf97d` |
 
 The four A rows aren't duplicates: look closely and the third number differs (108, 109, 110, 111). The four AAAA rows differ the same way (8000 through 8003). They're GitHub's four servers, so add all of them, one record per row.
 
