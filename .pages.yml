@@ -1,0 +1,184 @@
+# Pages CMS configuration — https://pagescms.org/docs/
+# This is what Max sees when he edits the site at app.pagescms.org.
+# Field names here must match src/content/home-schema.ts (checked by tests/cms-config.test.ts).
+
+media:
+  input: src/assets/images
+  # Written into home.md as a path relative to it, so Astro can optimize the image.
+  output: ../assets/images
+  categories: [image]
+  rename: safe
+  maxsize: 10MB
+
+content:
+  - name: home
+    label: Website
+    type: file
+    path: src/content/home.md
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: credentials
+        label: Credentials
+        description: Shown after your name, e.g. "LICSW".
+        type: string
+        required: true
+      - name: practiceName
+        label: Practice name
+        description: Shown in the top-left corner and the browser tab.
+        type: string
+        required: true
+      - name: tagline
+        label: Tagline
+        description: The short line under your name at the top of the page.
+        type: string
+        required: true
+      - name: photo
+        label: Headshot
+        description: Shown as a circle at the top of the page. A square photo works best. Leave empty to show your initials instead.
+        type: image
+      - name: intro
+        label: Intro
+        description: A sentence or two next to your photo.
+        type: text
+        required: true
+      - name: clientStatus
+        label: New clients
+        type: select
+        required: true
+        options:
+          values:
+            - { value: accepting, label: Accepting new clients }
+            - { value: waitlist, label: Keeping a waitlist }
+            - { value: not_accepting, label: Not accepting new clients }
+      - name: body
+        label: About me
+        description: The main "About me" section. Leave a blank line between paragraphs.
+        type: rich-text
+        required: true
+        options:
+          format: markdown
+      - name: helpWith
+        label: What I can help with
+        description: Each item shows up as a small tag.
+        type: string
+        list:
+          min: 1
+        required: true
+      - name: approachIntro
+        label: How I work (intro)
+        type: text
+        required: true
+      - name: approaches
+        label: How I work (approaches)
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{fields.name}"
+        required: true
+        fields:
+          - name: name
+            label: Name
+            type: string
+            required: true
+          - name: description
+            label: Description
+            type: text
+            required: true
+      - name: details
+        label: The practical stuff
+        description: Short items like where, when, fees, and how to get started.
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{fields.heading}"
+        required: true
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            required: true
+          - name: text
+            label: Text
+            type: text
+            required: true
+      - name: contactNote
+        label: Getting in touch (note)
+        description: The short paragraph above your email and phone number.
+        type: text
+        required: true
+      - name: email
+        label: Email
+        type: string
+        required: true
+        pattern:
+          regex: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+          message: Enter a full email address
+      - name: phone
+        label: Phone
+        type: string
+        required: true
+        pattern:
+          regex: "^\\(\\d{3}\\) \\d{3}-\\d{4}$"
+          message: Use the format (555) 555-5555
+      - name: office
+        label: Office address
+        type: object
+        required: true
+        fields:
+          - name: street
+            label: Street
+            type: string
+            required: true
+          - name: city
+            label: City
+            type: string
+            required: true
+          - name: state
+            label: State
+            description: Two-letter abbreviation, e.g. MA.
+            type: string
+            required: true
+            pattern:
+              regex: "^[A-Z]{2}$"
+              message: Use the two-letter abbreviation, e.g. MA
+          - name: zip
+            label: ZIP code
+            type: string
+            required: true
+            pattern:
+              regex: "^\\d{5}$"
+              message: Use a 5-digit ZIP code
+      - name: psychologyTodayUrl
+        label: Psychology Today profile link
+        type: string
+        required: true
+        pattern:
+          regex: "^https://"
+          message: Paste the full link, starting with https://
+      - name: license
+        label: License
+        type: object
+        required: true
+        fields:
+          - name: state
+            label: State
+            type: string
+            required: true
+          - name: number
+            label: License number
+            type: string
+            required: true
+      - name: seoDescription
+        label: Search engine description
+        description: The summary Google may show under your site in search results. Keep it under 160 characters.
+        type: text
+        required: true
+        options:
+          maxlength: 160

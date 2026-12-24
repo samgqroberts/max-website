@@ -1,0 +1,186 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+
+const entry = await getEntry('home', 'home');
+if (!entry) throw new Error('src/content/home.md is missing');
+const { Content } = await render(entry);
+const site = entry.data;
+
+const fullName = `${site.name}, ${site.credentials}`;
+const pageTitle = `${fullName} | ${site.practiceName}`;
+const telHref = `tel:+1${site.phone.replace(/\D/g, '')}`;
+const addressOneLine = `${site.office.street}, ${site.office.city}, ${site.office.state} ${site.office.zip}`;
+const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressOneLine)}`;
+const initials = site.name
+  .split(/\s+/)
+  .map((part) => part[0])
+  .join('');
+
+const clientStatusLabel = {
+  accepting: 'Currently accepting new clients',
+  waitlist: 'Currently keeping a waitlist for new clients',
+  not_accepting: 'Not currently accepting new clients',
+} satisfies Record<typeof site.clientStatus, string>;
+
+// Structured data so search engines can connect this site with the practice's name, address, and phone.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalBusiness',
+  name: site.practiceName,
+  url: Astro.site?.href,
+  description: site.seoDescription,
+  telephone: site.phone,
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.office.street,
+    addressLocality: site.office.city,
+    addressRegion: site.office.state,
+    postalCode: site.office.zip,
+    addressCountry: 'US',
+  },
+  founder: { '@type': 'Person', name: site.name, jobTitle: 'Licensed Independent Clinical Social Worker' },
+  sameAs: [site.psychologyTodayUrl],
+};
+
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={site.seoDescription} />
+    <link rel="canonical" href={Astro.site?.href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={site.seoDescription} />
+    <meta property="og:url" content={Astro.site?.href} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="wordmark" href="/">{site.practiceName}</a>
+        <nav aria-label="Sections">
+          <a href="#about">About</a>
+          <a href="#approach">How I work</a>
+          <a href="#details">Details</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="hero-heading">
+        <div class="hero__photo">
+          {
+            site.photo ? (
+              <Image src={site.photo} alt={`Photo of ${site.name}`} width={440} loading="eager" />
+            ) : (
+              <div class="monogram" aria-hidden="true">
+                {initials}
+              </div>
+            )
+          }
+        </div>
+        <div class="hero__text">
+          <h1 id="hero-heading">{fullName}</h1>
+          <p class="tagline">{site.tagline}</p>
+          <p class="intro">{site.intro}</p>
+          <p class="status" data-status={site.clientStatus}>{clientStatusLabel[site.clientStatus]}</p>
+        </div>
+      </section>
+
+      <section id="about" class="section wrap" aria-labelledby="about-heading">
+        <h2 id="about-heading">About me</h2>
+        <div class="prose">
+          <Content />
+        </div>
+      </section>
+
+      <section id="help" class="section wrap" aria-labelledby="help-heading">
+        <h2 id="help-heading">What I can help with</h2>
+        <ul class="tags">
+          {site.helpWith.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="approach" class="section wrap" aria-labelledby="approach-heading">
+        <h2 id="approach-heading">How I work</h2>
+        <p class="prose">{site.approachIntro}</p>
+        <dl class="pairs">
+          {
+            site.approaches.map((approach) => (
+              <div>
+                <dt>{approach.name}</dt>
+                <dd>{approach.description}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section id="details" class="section wrap" aria-labelledby="details-heading">
+        <h2 id="details-heading">The practical stuff</h2>
+        <dl class="pairs">
+          {
+            site.details.map((detail) => (
+              <div>
+                <dt>{detail.heading}</dt>
+                <dd>{detail.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section id="contact" class="section wrap" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Getting in touch</h2>
+        <p class="prose">{site.contactNote}</p>
+        <ul class="contact">
+          <li>
+            <span class="contact__label">Email</span>
+            <a href={`mailto:${site.email}`} data-testid="contact-email">{site.email}</a>
+          </li>
+          <li>
+            <span class="contact__label">Phone</span>
+            <a href={telHref} data-testid="contact-phone">{site.phone}</a>
+          </li>
+          <li>
+            <span class="contact__label">Office</span>
+            <address>
+              {site.office.street}<br />
+              {`${site.office.city}, ${site.office.state} ${site.office.zip}`}
+            </address>
+            <a class="subtle" href={mapHref} rel="noopener">View on a map</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="crisis" data-testid="crisis-notice">
+          If you're in crisis or worried about your immediate safety, please call 911, go to your nearest emergency
+          room, or call or text <a href="tel:988">988</a> to reach the Suicide &amp; Crisis Lifeline. Email and voicemail
+          aren't monitored around the clock.
+        </p>
+        <p>
+          {fullName} · Licensed in {site.license.state} #{site.license.number}
+        </p>
+        <p>
+          <a href={site.psychologyTodayUrl} rel="noopener">Find me on Psychology Today</a>
+        </p>
+        <p class="copyright">© {year} {site.practiceName}</p>
+      </div>
+    </footer>
+  </body>
+</html>
