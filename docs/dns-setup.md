@@ -46,6 +46,8 @@ Under **Custom records**, add each of these:
 | www | CNAME | samgqroberts.github.io |
 | `_github-pages-challenge-samgqroberts` | TXT | `SAM_FILLS_THIS_IN` |
 
+The four A rows aren't duplicates: look closely and the third number differs (108, 109, 110, 111). The four AAAA rows differ the same way (8000 through 8003). They're GitHub's four servers, so add all of them, one record per row.
+
 Leave TTL at its default.
 
 ## 5. Tell Sam
